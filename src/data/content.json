@@ -11,7 +11,7 @@
   },
   "hero": {
     "headline": "Paloju Dinesh",
-    "line": "I build the backend layer: Servlets, JDBC and MySQL, with authentication, roles and transactions done properly.",
+    "line": "I build Java backends with Spring Boot, Servlets, JDBC and MySQL, with authentication, roles and transactions done properly.",
     "status": "Open to entry-level Java Developer and Software Engineer roles. Hyderabad, India.",
     "stats": [
       {
@@ -19,8 +19,8 @@
         "label": "Java Servlets in WorkNest"
       },
       {
-        "value": "9",
-        "label": "MySQL tables in the WorkNest schema"
+        "value": "7",
+        "label": "modules in TrackFlow"
       },
       {
         "value": "98%+",
@@ -29,7 +29,7 @@
     ]
   },
   "about": {
-    "lead": "Computer Science graduate, 2026. I build backends in Java: Servlets, JDBC, MySQL, with authentication and role-based access done properly.",
+    "lead": "Computer Science graduate, 2026. I build web applications in Java: REST APIs with Spring Boot and Spring Data JPA, and backends with Servlets, JDBC and MySQL.",
     "rows": [
       {
         "kind": "education",
@@ -65,7 +65,8 @@
     "ai": {
       "title": "How I work with AI",
       "text": "I use AI as a fast pair programmer: it speeds up boilerplate, debugging and first drafts, so I can spend my time on schema design, request flow and edge cases. I decide the structure, read every line it gives me, run it and test it before it goes into a project. It saves me hours, and I stay accountable for every line I ship."
-    }
+    },
+    "more": "I also work across the stack. TrackFlow has a React.js front end, JWT authentication, email verification, password reset and AI-assisted PDF reports built with Spring AI. Alongside the code, I bring problem solving, communication and team collaboration."
   },
   "skillGroups": [
     {
@@ -145,6 +146,15 @@
         {
           "name": "MVC",
           "usedBy": []
+        },
+        {
+          "name": "Spring Data JPA"
+        },
+        {
+          "name": "JWT"
+        },
+        {
+          "name": "Spring AI"
         }
       ]
     },
@@ -176,6 +186,12 @@
           "usedBy": [
             "worknest"
           ]
+        },
+        {
+          "name": "React.js"
+        },
+        {
+          "name": "MSSQL Server"
         }
       ]
     },
@@ -220,21 +236,44 @@
           ]
         }
       ]
+    },
+    {
+      "group": "Professional",
+      "items": [
+        {
+          "name": "Problem Solving"
+        },
+        {
+          "name": "Communication"
+        },
+        {
+          "name": "Team Collaboration"
+        }
+      ]
     }
   ],
   "projects": [
     {
       "id": "trackflow",
       "title": "TrackFlow",
-      "type": "Latest project · work tracker",
-      "problem": "Daily work, projects and plans are hard to follow when they live in different places.",
-      "approach": "One web app to track daily work, organise projects, plan ahead and export clear reports.",
-      "tools": [],
+      "type": "Latest project · work management platform",
+      "problem": "Teams need projects, tasks, daily logs and reports in one place.",
+      "approach": "A full-stack platform with 7 modules: workspaces, projects, tasks, daily logs, calendar, analytics and reports. REST APIs, JWT authentication, email verification, password reset and role-based access, plus AI-assisted PDF reports.",
+      "tools": [
+        "Java",
+        "Spring Boot",
+        "Spring Data JPA",
+        "MySQL",
+        "React.js",
+        "JWT",
+        "Spring AI"
+      ],
       "flow": [
-        "Daily work",
-        "Projects",
-        "Plans",
-        "Reports"
+        "React.js",
+        "REST API",
+        "JWT + role check",
+        "Spring Data JPA",
+        "MySQL"
       ],
       "live": "https://trackflow.pages.dev"
     },

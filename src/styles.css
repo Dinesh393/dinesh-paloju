@@ -29,11 +29,13 @@ h1>span>span{display:block;animation:up .9s cubic-bezier(.2,.8,.2,1) both}
 .role{font:700 1.6rem var(--head);color:var(--lime)}.lead{max-width:34em}
 .open i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--lime);margin-right:10px;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.3;transform:scale(1.5)}}
-.spot{background:var(--ink);border-radius:18px;padding:28px;box-shadow:14px 14px 0 var(--lime);animation:float 6s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-12px)}}
-.spot h2{font-size:3rem;margin:4px 0 8px}
-.spot ul{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}
-.spot li{padding:14px;border:2px solid #343b7a;border-radius:10px;font-weight:600;animation:hop 6s calc(var(--i)*1.5s) infinite}
+.spot{background:var(--ink);border-radius:18px;padding:28px;box-shadow:14px 14px 0 var(--lime);min-width:0}
+.spot h2{font-size:2.4rem;margin-bottom:6px}
+.calls{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.calls button{font:13px ui-monospace,monospace;padding:8px 12px;border-radius:8px;border:2px solid #343b7a;background:none;color:#fff;cursor:pointer}
+.calls button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.spot pre{height:240px;overflow:auto;font:13px/1.6 ui-monospace,monospace;white-space:pre-wrap;color:#dfe2ff;margin-bottom:12px}
+.more{max-width:46em;margin-top:16px}
 .marquee{background:var(--lime);overflow:hidden;padding:14px 0;font:700 1.2rem var(--head)}
 .marquee div{display:flex;width:max-content;animation:slide 40s linear infinite}
 .marquee span{padding:0 28px;white-space:nowrap}

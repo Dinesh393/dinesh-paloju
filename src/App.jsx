@@ -15,14 +15,30 @@ function Reveal({ className = '', children, ...p }) {
   return <div ref={ref} className={`rv ${className}`} {...p}>{children}</div>
 }
 
-function Spotlight({ p }) {
+const API = {
+  'GET /about': { name: meta.name, role: meta.role, location: meta.location, openToWork: true },
+  'GET /skills': Object.fromEntries(skillGroups.map((g) => [g.group, g.items.map((s) => s.name)])),
+  'GET /projects': projects.map((p) => ({ title: p.title, tools: p.tools })),
+  'POST /hire': { status: '201 Created', message: 'Great choice. Send me the details.', email: meta.email },
+}
+
+function AskApi() {
+  const [req, setReq] = useState('GET /about')
+  const [n, setN] = useState(0)
+  const body = JSON.stringify(API[req], null, 2)
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setN(body.length)
+    setN(0)
+    const t = setInterval(() => setN((v) => { if (v >= body.length) clearInterval(t); return v + 6 }), 16)
+    return () => clearInterval(t)
+  }, [body])
   return (
     <aside className="spot">
-      <p>Latest project, live now</p>
-      <h2>{p.title}</h2>
-      <p>{p.approach}</p>
-      <ul>{p.flow.map((f, i) => <li key={f} style={{ '--i': i }}>{f}</li>)}</ul>
-      <a className="btn lime" href={p.live} target="_blank" rel="noreferrer">Open {p.title}</a>
+      <h2>Ask my API</h2>
+      <p>Pick a request. This demo runs in your browser.</p>
+      <div className="calls">{Object.keys(API).map((k) => <button key={k} aria-pressed={k === req} onClick={() => setReq(k)}>{k}</button>)}</div>
+      <pre>{body.slice(0, n)}</pre>
+      {req === 'POST /hire' && <a className="btn lime" href={`mailto:${meta.email}?subject=Job opportunity`}>Email me</a>}
     </aside>
   )
 }
@@ -60,7 +76,7 @@ export default function App() {
                 <a className="btn" href={`mailto:${meta.email}`}>Email me</a>
               </div>
             </div>
-            <Spotlight p={projects[0]} />
+            <AskApi />
           </div>
         </section>
 
@@ -71,6 +87,7 @@ export default function App() {
         <section id="about" className="wrap">
           <h2>About me</h2>
           <p className="big">{about.lead}</p>
+          <p className="more">{about.more}</p>
           <ul className="timeline">{about.rows.map((r) => (
             <li key={r.entity + r.detail}><Reveal><time>{r.period}</time><div><h3>{r.entity}</h3><p>{r.detail}</p></div></Reveal></li>
           ))}</ul>
