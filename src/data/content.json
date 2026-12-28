@@ -224,6 +224,21 @@
   ],
   "projects": [
     {
+      "id": "trackflow",
+      "title": "TrackFlow",
+      "type": "Latest project · work tracker",
+      "problem": "Daily work, projects and plans are hard to follow when they live in different places.",
+      "approach": "One web app to track daily work, organise projects, plan ahead and export clear reports.",
+      "tools": [],
+      "flow": [
+        "Daily work",
+        "Projects",
+        "Plans",
+        "Reports"
+      ],
+      "live": "https://trackflow.pages.dev"
+    },
+    {
       "id": "worknest",
       "title": "WorkNest",
       "type": "Freelance marketplace",
@@ -336,32 +351,5 @@
   "contact": {
     "cta": "Hire me",
     "line": "A Java developer who reads, runs and tests everything that ships."
-  },
-  "layers": [
-    {
-      "id": "client",
-      "label": "Client",
-      "section": "hero"
-    },
-    {
-      "id": "servlet",
-      "label": "Servlet",
-      "section": "about"
-    },
-    {
-      "id": "service",
-      "label": "Service",
-      "section": "skills"
-    },
-    {
-      "id": "dao",
-      "label": "DAO · JDBC",
-      "section": "projects"
-    },
-    {
-      "id": "deploy",
-      "label": "Deploy",
-      "section": "contact"
-    }
-  ]
+  }
 }

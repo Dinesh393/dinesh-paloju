@@ -1,74 +1,123 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import content from './data/content.json'
-import { initScroll, scrollState } from './lib/scroll'
-import { useActive, hasWebGL, prefersReduced } from './lib/hooks'
-import { Hero, About, Skills, Projects, Contact } from './components/Sections.jsx'
-import Palette from './components/Palette.jsx'
-import Fallback from './components/Fallback.jsx'
+import { useEffect, useRef, useState } from 'react'
+import c from './data/content.json'
 
-const Stage = lazy(() => import('./components/scene/Stage.jsx'))
+const { meta, hero, about, skillGroups, projects, contact } = c
+const ok = (u) => u && !u.includes('[EDIT')
+const NAV = ['about', 'projects', 'skills', 'contact']
+
+function Reveal({ className = '', children, ...p }) {
+  const ref = useRef()
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { e.target.classList.add('in'); io.disconnect() } }, { threshold: 0.1 })
+    io.observe(ref.current)
+    return () => io.disconnect()
+  }, [])
+  return <div ref={ref} className={`rv ${className}`} {...p}>{children}</div>
+}
+
+function Spotlight({ p }) {
+  return (
+    <aside className="spot">
+      <p>Latest project, live now</p>
+      <h2>{p.title}</h2>
+      <p>{p.approach}</p>
+      <ul>{p.flow.map((f, i) => <li key={f} style={{ '--i': i }}>{f}</li>)}</ul>
+      <a className="btn lime" href={p.live} target="_blank" rel="noreferrer">Open {p.title}</a>
+    </aside>
+  )
+}
 
 export default function App() {
-  const { meta, layers, projects } = content
-  const [webgl] = useState(hasWebGL), [reduced] = useState(prefersReduced)
-  const [dark, setDark] = useState(() => { try { return localStorage.getItem('theme') !== 'light' } catch { return true } })
-  const [pal, setPal] = useState(false), [hover, setHover] = useState(null)
-  const [activeId, setActive] = useState(projects[0].id), [openId, setOpen] = useState(null)
-  const active = useActive(), sc = useRef()
-
-  useEffect(() => { sc.current = initScroll(); return () => sc.current.destroy() }, [])
-  useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; try { localStorage.setItem('theme', dark ? 'dark' : 'light') } catch { /* storage blocked */ } }, [dark])
+  const [active, setActive] = useState('')
+  const [copied, setCopied] = useState(false)
   useEffect(() => {
-    const k = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPal((o) => !o) } }
-    addEventListener('keydown', k); return () => removeEventListener('keydown', k)
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)), { rootMargin: '-45% 0px -50% 0px' })
+    document.querySelectorAll('section[id]').forEach((s) => io.observe(s))
+    return () => io.disconnect()
   }, [])
+  const copy = () => navigator.clipboard?.writeText(meta.email).then(() => setCopied(true)).catch(() => {})
+  const skills = skillGroups.flatMap((g) => g.items.map((s) => s.name))
 
-  const go = useCallback((id) => sc.current?.to(id), [])
-  const download = () => { const a = document.createElement('a'); a.href = meta.resume; a.download = ''; a.click() }
-  const actions = useMemo(() => [
-    ...layers.map((l, i) => ({ id: `go-${l.section}`, group: 'Go to', label: `${l.section === 'hero' ? 'Top' : l.section[0].toUpperCase() + l.section.slice(1)} (layer ${i + 1}, ${l.label})`, run: () => go(l.section) })),
-    ...projects.map((p) => ({ id: `p-${p.id}`, group: 'Project', label: `Open ${p.title}`, run: () => { setActive(p.id); setOpen(p.id); go('projects') } })),
-    { id: 'resume', group: 'Link', label: 'Download resume (PDF)', run: download },
-    { id: 'mail', group: 'Link', label: `Email ${meta.email}`, run: () => (location.href = `mailto:${meta.email}`) },
-    { id: 'gh', group: 'Link', label: 'GitHub', run: () => window.open(meta.github, '_blank', 'noopener') },
-    { id: 'li', group: 'Link', label: 'LinkedIn', run: () => window.open(meta.linkedin, '_blank', 'noopener') },
-    { id: 'theme', group: 'Theme', label: dark ? 'Switch to light theme' : 'Switch to dark theme', run: () => setDark((d) => !d) }
-  ], [layers, projects, meta, dark, go])
-
-  const shown = hover ?? active
   return (
     <>
-      <a className="skip" href="#about">Skip to content</a>
       <header className="nav">
-        <button className="nav__brand" onClick={() => go('hero')} aria-label="Back to top"><i aria-hidden="true" />Paloju Dinesh</button>
-        <nav aria-label="Sections">
-          {layers.slice(1).map((l) => (<button key={l.id} className="nav__l" data-on={layers[active]?.id === l.id} onClick={() => go(l.section)}>{l.section[0].toUpperCase() + l.section.slice(1)}</button>))}
-        </nav>
-        <div className="nav__r">
-          <button className="nav__k mono" onClick={() => setPal(true)} aria-label="Open command palette">Ctrl K</button>
-          <button className="nav__t" onClick={() => setDark(!dark)} aria-pressed={dark} aria-label="Dark theme">{dark ? 'Dark' : 'Light'}</button>
-        </div>
+        <a className="brand" href="#top">Paloju Dinesh</a>
+        <nav>{NAV.map((id) => <a key={id} href={`#${id}`} className={active === id ? 'on' : ''}>{id[0].toUpperCase() + id.slice(1)}</a>)}</nav>
+        <a className="btn small" href={meta.resume} download>Resume</a>
+        <i className="progress" />
       </header>
 
-      <div className="stage" aria-hidden="true">
-        {webgl ? <Suspense fallback={null}>
-          <Stage layers={layers} dark={dark} reduced={reduced} activeProject={activeId} onHover={setHover} onPick={(i) => go(layers[i].section)} />
-        </Suspense> : <Fallback layers={layers} active={active} />}
-      </div>
-      <aside className="caption mono" aria-hidden="true"><b>{`0${shown + 1}`}</b> {layers[shown].label}</aside>
-      <ol className="rail" aria-label="Layers">
-        {layers.map((l, i) => (<li key={l.id}><button onClick={() => go(l.section)} data-on={i === active} aria-label={`Layer ${i + 1}: ${l.label}`} aria-current={i === active ? 'true' : undefined}><span className="mono">{`0${i + 1}`}</span></button></li>))}
-      </ol>
-      <i className="bar" aria-hidden="true" />
+      <main id="top">
+        <section id="hero" className="hero">
+          <div className="wrap hero-grid">
+            <div>
+              <p className="open"><i />Open to entry-level roles · {meta.location}</p>
+              <h1>{['Paloju', 'Dinesh'].map((w, i) => <span key={w}><span style={{ animationDelay: `${i * 0.15}s` }}>{w}</span></span>)}</h1>
+              <p className="role">Java backend developer</p>
+              <p className="lead">{hero.line}</p>
+              <div className="row">
+                <a className="btn lime" href="#projects">See my projects</a>
+                <a className="btn" href={`mailto:${meta.email}`}>Email me</a>
+              </div>
+            </div>
+            <Spotlight p={projects[0]} />
+          </div>
+        </section>
 
-      <main>
-        <Hero meta={meta} hero={content.hero} go={go} />
-        <About about={content.about} layer={layers[1]} />
-        <Skills groups={content.skillGroups} projects={projects} layer={layers[2]} />
-        <Projects projects={projects} layer={layers[3]} activeId={activeId} setActive={setActive} openId={openId} setOpen={setOpen} />
-        <Contact meta={meta} contact={content.contact} layer={layers[4]} />
+        <div className="marquee" aria-hidden="true"><div>{[...skills, ...skills].map((s, i) => <span key={i}>{s}</span>)}</div></div>
+
+        <dl className="wrap stats">{hero.stats.map((s) => <Reveal key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></Reveal>)}</dl>
+
+        <section id="about" className="wrap">
+          <h2>About me</h2>
+          <p className="big">{about.lead}</p>
+          <ul className="timeline">{about.rows.map((r) => (
+            <li key={r.entity + r.detail}><Reveal><time>{r.period}</time><div><h3>{r.entity}</h3><p>{r.detail}</p></div></Reveal></li>
+          ))}</ul>
+          <Reveal className="ai"><h3>{about.ai.title}</h3><p>{about.ai.text}</p></Reveal>
+        </section>
+
+        <section id="projects" className="wrap">
+          <h2>Projects</h2>
+          {projects.map((p, i) => (
+            <Reveal key={p.id} className={`project ${i === 0 ? 'featured' : ''}`}>
+              <p className="type">{p.type}</p>
+              <h3>{p.title}</h3>
+              <p><b>Problem.</b> {p.problem}</p>
+              <p><b>What I built.</b> {p.approach}</p>
+              <ol className="flow">{p.flow.map((f, j) => <li key={f} style={{ '--i': j }}>{f}</li>)}</ol>
+              {p.tools.length > 0 && <ul className="chips">{p.tools.map((t) => <li key={t}>{t}</li>)}</ul>}
+              <div className="row">
+                {ok(p.live) && <a className="btn lime" href={p.live} target="_blank" rel="noreferrer">Open {p.title}</a>}
+                {ok(p.github) && <a className="btn" href={p.github} target="_blank" rel="noreferrer">View code</a>}
+              </div>
+            </Reveal>
+          ))}
+          <p><a className="link" href={meta.github} target="_blank" rel="noreferrer">More of my code on GitHub</a></p>
+        </section>
+
+        <section id="skills" className="wrap">
+          <h2>Skills</h2>
+          <div className="groups">{skillGroups.map((g) => (
+            <Reveal key={g.group} className="group"><h3>{g.group}</h3><ul className="chips">{g.items.map((s) => <li key={s.name}>{s.name}</li>)}</ul></Reveal>
+          ))}</div>
+        </section>
+
+        <section id="contact" className="contact">
+          <Reveal className="wrap">
+            <h2>Hiring a Java developer? Let’s talk.</h2>
+            <p>{contact.line}</p>
+            <div className="row">
+              <a className="btn lime" href={`mailto:${meta.email}?subject=Job opportunity`}>Email me</a>
+              <button className="btn" onClick={copy}>{copied ? 'Email copied' : 'Copy email'}</button>
+              <a className="btn" href={meta.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+              <a className="btn" href={meta.github} target="_blank" rel="noreferrer">GitHub</a>
+              <a className="btn" href={meta.resume} download>Download resume</a>
+            </div>
+            <p>{meta.email}</p>
+          </Reveal>
+        </section>
       </main>
-      <Palette open={pal} onClose={() => setPal(false)} actions={actions} />
     </>
   )
 }
