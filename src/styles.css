@@ -35,6 +35,16 @@ h1>span>span{display:block;animation:up .9s cubic-bezier(.2,.8,.2,1) both}
 .calls button{font:13px ui-monospace,monospace;padding:8px 12px;border-radius:8px;border:2px solid #343b7a;background:none;color:#fff;cursor:pointer}
 .calls button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--ink)}
 .spot pre{height:240px;overflow:auto;font:13px/1.6 ui-monospace,monospace;white-space:pre-wrap;color:#dfe2ff;margin-bottom:12px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid #343b7a;margin-bottom:16px}
+.tabs button{font:600 14px ui-monospace,monospace;background:none;border:0;border-bottom:3px solid transparent;color:#aab0e8;padding:8px 12px;cursor:pointer}
+.tabs button[aria-pressed=true]{color:#fff;border-color:var(--lime)}
+.code,.console{font:13px/1.6 ui-monospace,monospace;color:#dfe2ff}
+.code{height:250px;overflow:auto;cursor:pointer}
+.kw{color:#ff9ecb}.str{color:var(--lime)}
+.caret{display:inline-block;width:8px;height:15px;background:var(--lime);vertical-align:middle;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.console{background:#080b24;border-radius:10px;padding:12px;height:108px;margin:12px 0;overflow:auto}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
 .more{max-width:46em;margin-top:16px}
 .marquee{background:var(--lime);overflow:hidden;padding:14px 0;font:700 1.2rem var(--head)}
 .marquee div{display:flex;width:max-content;animation:slide 40s linear infinite}

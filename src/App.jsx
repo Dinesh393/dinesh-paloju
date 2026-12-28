@@ -33,12 +33,65 @@ function AskApi() {
     return () => clearInterval(t)
   }, [body])
   return (
-    <aside className="spot">
-      <h2>Ask my API</h2>
+    <>
       <p>Pick a request. This demo runs in your browser.</p>
       <div className="calls">{Object.keys(API).map((k) => <button key={k} aria-pressed={k === req} onClick={() => setReq(k)}>{k}</button>)}</div>
       <pre>{body.slice(0, n)}</pre>
       {req === 'POST /hire' && <a className="btn lime" href={`mailto:${meta.email}?subject=Job opportunity`}>Email me</a>}
+    </>
+  )
+}
+
+const CODE = `public class Dinesh {
+    String role = "Java backend developer";
+    String city = "Hyderabad";
+    String[] stack = {"Java", "Spring Boot",
+                      "JDBC", "MySQL"};
+    boolean openToWork = true;
+
+    public static void main(String[] args) {
+        new Dinesh().introduce();
+    }
+}`
+const OUTPUT = ['$ javac Dinesh.java && java Dinesh', 'Hi, I am Paloju Dinesh.', 'Latest build: TrackFlow (7 modules).', 'Open to work: true. Let us talk!']
+const TOKENS = /("[^"]*"?|\b(?:public|class|static|void|new|boolean|true|String)\b)/g
+const paint = (code) => code.split(TOKENS).map((t, i) => (i % 2 ? <span key={i} className={t[0] === '"' ? 'str' : 'kw'}>{t}</span> : t))
+
+function JavaFile() {
+  const [n, setN] = useState(0)
+  const [lines, setLines] = useState(0)
+  const [run, setRun] = useState(0)
+  const done = n >= CODE.length
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setN(CODE.length)
+    const t = setInterval(() => setN((v) => { if (v >= CODE.length) clearInterval(t); return v + 2 }), 22)
+    return () => clearInterval(t)
+  }, [])
+  useEffect(() => { if (done && !run) setRun(1) }, [done, run])
+  useEffect(() => {
+    if (!run) return
+    setLines(0)
+    const t = setInterval(() => setLines((v) => { if (v >= OUTPUT.length - 1) clearInterval(t); return v + 1 }), 550)
+    return () => clearInterval(t)
+  }, [run])
+  return (
+    <>
+      <pre className="code" onClick={() => setN(CODE.length)}>{paint(CODE.slice(0, n))}{!done && <b className="caret" />}</pre>
+      <div className="console" aria-live="polite">{OUTPUT.slice(0, lines).map((l) => <p key={l}>{l}</p>)}</div>
+      <div className="actions">
+        <button className="btn lime small" onClick={() => (done ? setRun((r) => r + 1) : setN(CODE.length))}>{done ? 'Run again' : 'Skip and run'}</button>
+        <a className="btn small" href={`mailto:${meta.email}?subject=Job opportunity`}>dinesh.hire()</a>
+      </div>
+    </>
+  )
+}
+
+function Card() {
+  const [tab, setTab] = useState('Dinesh.java')
+  return (
+    <aside className="spot">
+      <div className="tabs">{['Dinesh.java', 'Ask my API'].map((t) => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}</button>)}</div>
+      {tab === 'Dinesh.java' ? <JavaFile /> : <AskApi />}
     </aside>
   )
 }
@@ -76,7 +129,7 @@ export default function App() {
                 <a className="btn" href={`mailto:${meta.email}`}>Email me</a>
               </div>
             </div>
-            <AskApi />
+            <Card />
           </div>
         </section>
 
